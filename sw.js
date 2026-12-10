@@ -1,5 +1,5 @@
-const CACHE = 'word-arena-ios-v1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'word-arena-ios-v2';
+const ASSETS = ['./index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -23,11 +23,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   event.respondWith((async () => {
-    const cached = await caches.match(req, { ignoreSearch: true });
+    let cached = await caches.match(req, { ignoreSearch: true });
+    if (!cached && url.pathname.endsWith('/')) cached = await caches.match('./index.html');
     if (cached) return cached;
     try {
       const res = await fetch(req);
-      if (res && res.ok) {
+      if (res && res.ok && !url.pathname.endsWith('/')) {
         const copy = res.clone();
         const cache = await caches.open(CACHE);
         cache.put(req, copy);
